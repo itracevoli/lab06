@@ -1,10 +1,10 @@
-name: CMake CI
+name: CMake Build and Test
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [ main ]
   pull_request:
-    branches: [ master, main ]
+    branches: [ main ]
 
 jobs:
   build:
@@ -12,12 +12,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        submodules: true
 
     - name: Configure CMake
-      run: cmake -H. -B_build -DCMAKE_INSTALL_PREFIX=_install
+      run: cmake -B ${{github.workspace}}/_build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DCMAKE_CXX_FLAGS="-w"
 
-    - name: Build Project
-      run: cmake --build _build
+    - name: Build
+      run: cmake --build ${{github.workspace}}/_build --config Release
 
-    - name: Install Project
-      run: cmake --build _build --target install
+    - name: Run Tests
+      run: cd ${{github.workspace}}/_build && ctest -V
