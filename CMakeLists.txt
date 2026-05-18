@@ -4,8 +4,8 @@ project(solver_package VERSION 0.1.0)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(formatter_lib static formatter_lib/formatter.cpp formatter_lib/formatter.h)
-add_library(formatter_ex_lib static formatter_ex_lib/formatter_ex.cpp formatter_ex_lib/formatter_ex.h)
+add_library(formatter_lib STATIC formatter_lib/formatter.cpp formatter_lib/formatter.h)
+add_library(formatter_ex_lib STATIC formatter_ex_lib/formatter_ex.cpp formatter_ex_lib/formatter_ex.h)
 target_link_libraries(formatter_ex_lib formatter_lib)
 
 add_executable(solver solver_application/main.cpp)
