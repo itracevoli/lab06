@@ -1,0 +1,26 @@
+name: CMake Build and Pack
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Configure CMake
+      run: cmake -H. -B_build -DCPACK_GENERATOR="TGZ"
+
+    - name: Build Project
+      run: cmake --build _build
+
+    - name: Run Tests
+      run: cd _build && ctest
+
+    - name: Create Package
+      run: cmake --build _build --target package
