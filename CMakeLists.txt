@@ -1,34 +1,18 @@
 cmake_minimum_required(VERSION 3.10)
-project(print)
-set(PRINT_VERSION_MAJOR 0)
-set(PRINT_VERSION_MINOR 1)
-set(PRINT_VERSION_PATCH 0)
-set(PRINT_VERSION_TWEAK 0)
-set(PRINT_VERSION
-  ${PRINT_VERSION_MAJOR}.${PRINT_VERSION_MINOR}.${PRINT_VERSION_PATCH}.${PRINT_VERSION_TWEAK})
-set(PRINT_VERSION_STRING "v${PRINT_VERSION}")
+project(solver_package VERSION 0.1.0)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-option(BUILD_EXAMPLES "Build examples" OFF)
-option(BUILD_TESTS "Build tests" OFF)
+add_library(formatter_lib static formatter_lib/formatter.cpp formatter_lib/formatter.h)
+add_library(formatter_ex_lib static formatter_ex_lib/formatter_ex.cpp formatter_ex_lib/formatter_ex.h)
+target_link_libraries(formatter_ex_lib formatter_lib)
 
-file(GLOB PROJECT_SOURCES sources/*.cpp)
+add_executable(solver solver_application/main.cpp)
+target_link_libraries(solver formatter_ex_lib)
 
-if(BUILD_TESTS)
-  enable_testing()
-  add_subdirectory(third-party/gtest)
-  
-  file(GLOB PROJECT_TEST_SOURCES tests/*.cpp)
-  add_executable(check ${PROJECT_TEST_SOURCES} ${PROJECT_SOURCES})
-  
-  target_include_directories(check PRIVATE 
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-  )
-  
-  target_link_libraries(check gtest_main)
-  add_test(NAME check COMMAND check)
-endif()
+install(TARGETS solver DESTINATION bin)
+install(TARGETS formatter_lib formatter_ex_lib DESTINATION lib)
+install(FILES formatter_lib/formatter.h formatter_ex_lib/formatter_ex.h DESTINATION include)
 
 include(CPackConfig.cmake)

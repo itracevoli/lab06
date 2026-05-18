@@ -1,8 +1,10 @@
-name: CMake Build and Pack
+name: CMake Build, Pack and Release
 
 on:
   push:
     branches: [ master, main ]
+    tags:
+      - 'v*'
   pull_request:
     branches: [ master, main ]
 
@@ -13,14 +15,34 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Install RPM Tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y rpm
+
     - name: Configure CMake
-      run: cmake -H. -B_build -DCPACK_GENERATOR="TGZ"
+      run: cmake -H. -B_build -DCPACK_GENERATOR="TGZ;DEB;RPM"
 
     - name: Build Project
       run: cmake --build _build
 
-    - name: Run Tests
-      run: cd _build && ctest
+    - name: Create Packages
+      run: |
+        cd _build
+        cpack -G "TGZ;DEB;RPM"
 
-    - name: Create Package
-      run: cmake --build _build --target package
+    - name: Prepare Artifacts
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+        mkdir -p dist
+        cp _build/*.tar.gz dist/ || true
+        cp _build/*.deb dist/ || true
+        cp _build/*.rpm dist/ || true
+
+    - name: Release Packages
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/*
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
